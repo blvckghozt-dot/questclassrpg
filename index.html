@@ -789,8 +789,8 @@ var QC = (function () {
   var MODES = [
     { id: 'natural-add', th: 'บวก–ลบจำนวนนับ', en: 'Add/Subtract (natural)', ops: ['+', '-'], n: 2, kind: 'natural', family: 'Slime', rewards: [1, 2, 3] },
     { id: 'natural-mul', th: 'คูณ–หารจำนวนนับ (หารลงตัว)', en: 'Multiply/Divide (natural)', ops: ['*', '/'], n: 2, kind: 'natural', family: 'Beast / Wolf', rewards: [1, 2, 3] },
-    { id: 'integer-mixed', th: 'บวก ลบ คูณ หาร จำนวนเต็ม', en: 'Integers: + − × ÷', ops: ['+', '-', '*', '/'], n: 2, kind: 'integer', family: 'Undead', rewards: [2, 3, 4] },
-    { id: 'real-mixed', th: 'บวก ลบ คูณ หาร จำนวนจริง', en: 'Real numbers: + − × ÷', ops: ['+', '-', '*', '/'], n: 2, kind: 'real', family: 'Golem & Giant', rewards: [2, 3, 4] },
+    { id: 'integer-mixed', th: 'บวก ลบ จำนวนเต็ม', en: 'Integers: + −', ops: ['+', '-'], n: 2, kind: 'integer', family: 'Undead', rewards: [2, 3, 4] },
+    { id: 'real-mixed', th: 'คูณ หาร จำนวนเต็ม', en: 'Integers: × ÷', ops: ['*', '/'], n: 2, kind: 'integer', family: 'Golem & Giant', rewards: [2, 3, 4] },
     { id: 'natural-3', th: 'บวก ลบ คูณ หาร จำนวนนับ 3 จำนวน', en: 'Natural numbers, 3 operands', ops: ['+', '-', '*', '/'], n: 3, kind: 'natural', family: 'Demon High Guard', rewards: [3, 4, 5] },
     { id: 'integer-3', th: 'บวก ลบ คูณ หาร จำนวนเต็ม 3 จำนวน', en: 'Integers, 3 operands', ops: ['+', '-', '*', '/'], n: 3, kind: 'integer', family: 'Dragon', rewards: [3, 4, 5] }
   ];
@@ -933,24 +933,63 @@ var QC = (function () {
     return null;
   }
 
-  function makeChoices(rng, answer, kind, bound, scale) {
-    var set = {}, out = [answer];
-    set[answer] = 1;
-    var cands = [];
-    var steps = scale === 10 ? [1, 2, 3, 5, 10, 11, 20, -1, -2, -3, -5, -10, -11, -20] : [1, 2, 3, 4, 5, 10, -1, -2, -3, -4, -5, -10];
-    steps.forEach(function (s) { cands.push(answer + s); });
-    if (answer !== 0 && kind !== 'natural') cands.push(-answer);
-    for (var k = cands.length - 1; k > 0; k--) { var j = Math.floor(rng() * (k + 1)); var t = cands[k]; cands[k] = cands[j]; cands[j] = t; }
-    for (var i = 0; i < cands.length && out.length < 4; i++) {
-      var v = cands[i];
-      if (set[v]) continue;
-      if (kind === 'natural' && v < 0) continue;
-      set[v] = 1; out.push(v);
-    }
-    var extra = 1;
-    while (out.length < 4) { var w = answer + 20 * extra++; if (!set[w]) { set[w] = 1; out.push(w); } }
-    for (var m = out.length - 1; m > 0; m--) { var n = Math.floor(rng() * (m + 1)); var tt = out[m]; out[m] = out[n]; out[n] = tt; }
+  // ---------- Distractors: built from the mistakes students actually make ----------
+  // value of the expression with the given operands/operators (same bracket order as the question); null if not an integer
+  function evalExpr(v, ops, order) {
+    var f = function (a, op, b) {
+      if (a === null || b === null) return null;
+      if (op === '+') return a + b;
+      if (op === '-') return a - b;
+      if (op === '*') return a * b;
+      return b !== 0 && a % b === 0 ? a / b : null;
+    };
+    if (v.length === 2) return f(v[0], ops[0], v[1]);
+    return order === 'right' ? f(v[0], ops[0], f(v[1], ops[1], v[2])) : f(f(v[0], ops[0], v[1]), ops[1], v[2]);
+  }
+  // wrong operator, lost/flipped sign, wrong bracket order
+  function mistakeValues(q) {
+    var v = q.operands, ops = q.ops, order = q.order, out = [];
+    var swap = { '+': '-', '-': '+', '*': '/', '/': '*' };
+    var other = { '+': '*', '-': '*', '*': '+', '/': '-' };
+    var add = function (vals, o, ord) { var r = evalExpr(vals, o, ord); if (r !== null) out.push(r); };
+    ops.forEach(function (op, k) {
+      [swap[op], other[op]].forEach(function (w) { var o = ops.slice(); o[k] = w; add(v, o, order); });
+    });
+    v.forEach(function (x, k) { var c = v.slice(); c[k] = -x; add(c, ops, order); });
+    add(v.map(Math.abs), ops, order);
+    if (v.length === 3) add(v, ops, order === 'right' ? 'left' : 'right');
     return out;
+  }
+  // close misses: counting slips and one row off in the times table
+  function nearValues(q) {
+    var r = q.answer, out = [r + 1, r - 1, r + 2, r - 2, r + 10, r - 10];
+    if (q.ops.indexOf('*') >= 0) q.operands.forEach(function (x) { out.push(r + x, r - x); });
+    return out;
+  }
+
+  function makeChoices(rng, q, kind) {
+    var r = q.answer, limit = Math.max(Math.abs(r) * 3, Math.abs(r) + 20);
+    var plausible = function (v) { return Math.abs(v) <= limit; };
+    var mistakes = shuffle(mistakeValues(q).filter(plausible), rng), near = shuffle(nearValues(q).filter(plausible), rng);
+    var out = [r];
+    var take = function (v) { if (out.length < 4 && out.indexOf(v) < 0) { out.push(v); return true; } return false; };
+    if (kind === 'natural') {
+      // two mistake-based values, then a close miss; natural-number answers are never negative
+      var pos = function (v) { return v >= 0; };
+      mistakes.filter(pos).forEach(function (v) { if (out.length < 3) take(v); });
+      near.filter(pos).concat(mistakes.filter(pos)).forEach(take);
+    } else {
+      // signed numbers: two positive and two negative, in ± pairs, so the sign alone never gives the answer away
+      var mags = mistakes.concat(near).map(Math.abs).filter(function (m) { return m !== 0 && m !== Math.abs(r); });
+      if (r !== 0) take(-r); else take(0);
+      for (var i = 0; i < mags.length && out.length < 4; i++) {
+        if (out.indexOf(mags[i]) >= 0) continue;
+        var first = rng() < 0.5 ? mags[i] : -mags[i];
+        take(first); take(-first);
+      }
+    }
+    for (var extra = 1; out.length < 4; extra++) take(Math.abs(r) + extra);
+    return shuffle(out, rng);
   }
 
   function generateQuestion(modeId, diffId, rng) {
@@ -964,7 +1003,7 @@ var QC = (function () {
       if (mode.n === 3) { var x = rint(rng, 1, 3), y = rint(rng, 1, 3), z = rint(rng, 1, 3); q = { text: '(' + x + ' + ' + y + ') + ' + z, answer: (x + y + z) * scale / scale, operands: [x, y, z], ops: ['+', '+'] }; if (scale === 10) q.answer = (x + y + z) * 10; }
       else { var u = rint(rng, 1, 4), v = rint(rng, 1, 4); q = { text: fmtNum(u * scale, scale) + ' + ' + fmtNum(v * scale, scale), answer: (u + v) * scale, operands: [u * scale, v * scale], ops: ['+'] }; }
     }
-    var choicesRaw = makeChoices(rng, q.answer, mode.kind, bound, scale);
+    var choicesRaw = makeChoices(rng, q, mode.kind);
     return {
       mode: mode.id, difficulty: diffId, text: q.text + ' = ?', answer: fmtNum(q.answer, scale), answerValue: q.answer / scale,
       raw: q.answer, scale: scale, operands: q.operands, ops: q.ops,
@@ -4428,7 +4467,7 @@ function ModeCard(p) {
     <span class="mode-topic">${L(m.th, m.en)}</span>
     ${p.showReward ? html`<span class="reward">+${st.dungeonRewards[m.id][p.diff]} EXP</span>` : null}</button>`;
 }
-var MODE_GLYPH = { 'natural-add': '+ −', 'natural-mul': '× ÷', 'integer-mixed': '±×÷', 'real-mixed': '0.5', 'natural-3': 'a∘b∘c', 'integer-3': '±∘±∘±' };
+var MODE_GLYPH = { 'natural-add': '+ −', 'natural-mul': '× ÷', 'integer-mixed': '±+−', 'real-mixed': '±×÷', 'natural-3': 'a∘b∘c', 'integer-3': '±∘±∘±' };
 function TopicCard(p) {
   var m = p.mode;
   return html`<button class=${'topic-card' + (p.on ? ' on' : '')} onClick=${p.onClick} aria-pressed=${p.on}>
