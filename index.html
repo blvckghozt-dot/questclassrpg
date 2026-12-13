@@ -3537,6 +3537,7 @@ function useApp() {
   useEffect(function () {
     var f = function () { force(function (n) { return n + 1; }); };
     UI.listeners.push(f); var un = Store.subscribe(f);
+    f(); // data may have finished loading before this effect subscribed: render once more so the boot screen never sticks
     return function () { UI.listeners = UI.listeners.filter(function (x) { return x !== f; }); un(); };
   }, []);
 }
