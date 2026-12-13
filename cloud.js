@@ -200,7 +200,7 @@ var Cloud = (function () {
   function Gate() {
     var cs = useState(false), ok = cs[0], setOk = cs[1], bs = useState(false), wait = bs[0], setWait = bs[1];
     if (gate === 'signin') return html`<div class="boot gate"><${Hero} teacher=${true} size=${120} idle=${true} />
-      <h1 class="h2">QuestClass RPG</h1><p>${L('ห้องเรียนแบบเกม RPG สำหรับคุณครู เช็คชื่อ ให้ EXP ส่งงาน และเล่นเกมก่อนเรียน', 'An RPG classroom for teachers: check-in, EXP, quests and warm-up games')}</p>
+      <h1 class="h2">QuestClass RPG</h1><p>${L('ระบบบริหารจัดการชั้นเรียนแบบเกม RPG สำหรับคุณครู เช็คชื่อ ให้ EXP ส่งงาน และเล่นเกมก่อนเรียน', 'RPG-style classroom management for teachers: check-in, EXP, quests and warm-up games')}</p>
       <button class="btn gold big" onClick=${signIn}>${L('เข้าสู่ระบบด้วย Google', 'Sign in with Google')}</button>
       <p class="muted small">${L('ใช้บัญชี Math a Day บัญชีเดียวกับแอปอื่น ห้องเรียนของคุณสำรองไว้ในบัญชี เปลี่ยนเครื่องแล้วเปิดต่อได้ ' + (Date.now() < OPEN_UNTIL ? 'ใช้ฟรีไม่จำกัดห้องถึง 31 ธ.ค. 2569 หลังจากนั้นฟรี 1 ห้อง' : 'ใช้ฟรี 1 ห้อง'), 'One Math a Day account for every app. Your class is backed up to it and opens on any computer. ' + (Date.now() < OPEN_UNTIL ? 'Unlimited classes are free until 31 Dec 2026, then 1 class.' : '1 class is free.'))}</p>
       <p class="small"><a href="https://account.mathaday.app/privacy#questclass" target="_blank" rel="noopener">${L('เราเก็บข้อมูลนักเรียนอย่างไร', 'How student data is kept')}</a></p></div>`;
