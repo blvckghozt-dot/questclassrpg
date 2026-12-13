@@ -9,6 +9,7 @@ var Cloud = (function () {
   var REAL = /(^|\.)mathaday\.app$/.test(location.hostname);
   var ACC = REAL ? 'https://account.mathaday.app' : location.origin;      // on a developer's computer a small proxy answers /api
   var DAY = 864e5, WAIT = 4000, MAX_WAIT = 20000, RETRY = 30000;
+  var OPEN_UNTIL = Date.parse('2027-01-01T00:00:00+07:00');   // same moment as PAYWALL_START in the account service
   var me = null, gate = null, db = null, conflicts = [], busy = false, offline = false, signedOut = false, problem = '', later = false;
   var timer = null, firstWait = 0, chain = Promise.resolve(), lastSync = 0;
 
@@ -62,6 +63,7 @@ var Cloud = (function () {
   /* ---------- what may be edited (same rule as the server; the server has the last word) ---------- */
   function paid() { var p = (st().view || {}).plan; return !!p && p.paid && p.expires > Date.now(); }
   function ids() { return db ? Object.keys(db._classes()) : []; }
+  function openNow() { var p = (st().view || {}).plan; return !!p && p.openUntil > Date.now(); }
   function freeRooms() { var p = (st().view || {}).plan; return p && p.freeRooms || 1; }
   function canEdit(id) { if (id === '_settings' || paid()) return true; var l = ids(); return l.length <= freeRooms() || id === (st().view || {}).active; }
   function canCreate() { return paid() || ids().length < freeRooms(); }
@@ -200,7 +202,7 @@ var Cloud = (function () {
     if (gate === 'signin') return html`<div class="boot gate"><${Hero} teacher=${true} size=${120} idle=${true} />
       <h1 class="h2">QuestClass RPG</h1><p>${L('ห้องเรียนแบบเกม RPG สำหรับคุณครู เช็คชื่อ ให้ EXP ส่งงาน และเล่นเกมก่อนเรียน', 'An RPG classroom for teachers: check-in, EXP, quests and warm-up games')}</p>
       <button class="btn gold big" onClick=${signIn}>${L('เข้าสู่ระบบด้วย Google', 'Sign in with Google')}</button>
-      <p class="muted small">${L('ใช้บัญชี Math a Day บัญชีเดียวกับแอปอื่น ห้องเรียนของคุณสำรองไว้ในบัญชี เปลี่ยนเครื่องแล้วเปิดต่อได้ ใช้ฟรี 1 ห้อง', 'One Math a Day account for every app. Your class is backed up to it and opens on any computer. 1 class is free.')}</p>
+      <p class="muted small">${L('ใช้บัญชี Math a Day บัญชีเดียวกับแอปอื่น ห้องเรียนของคุณสำรองไว้ในบัญชี เปลี่ยนเครื่องแล้วเปิดต่อได้ ' + (Date.now() < OPEN_UNTIL ? 'ใช้ฟรีไม่จำกัดห้องถึง 31 ธ.ค. 2569 หลังจากนั้นฟรี 1 ห้อง' : 'ใช้ฟรี 1 ห้อง'), 'One Math a Day account for every app. Your class is backed up to it and opens on any computer. ' + (Date.now() < OPEN_UNTIL ? 'Unlimited classes are free until 31 Dec 2026, then 1 class.' : '1 class is free.'))}</p>
       <p class="small"><a href="https://account.mathaday.app/privacy#questclass" target="_blank" rel="noopener">${L('เราเก็บข้อมูลนักเรียนอย่างไร', 'How student data is kept')}</a></p></div>`;
     if (gate === 'offline') return html`<div class="boot gate"><h1 class="h2">${L('ต่ออินเทอร์เน็ตไม่ได้', 'No connection')}</h1><p>${L('การเข้าใช้ครั้งแรกในเครื่องนี้ต้องต่ออินเทอร์เน็ต ครั้งต่อไปเปิดแบบออฟไลน์ได้', 'The first visit on this computer needs the internet. After that it also opens offline.')}</p>
       <button class="btn gold" onClick=${function () { Store.boot(); }}>${L('ลองใหม่', 'Retry')}</button></div>`;
@@ -231,6 +233,7 @@ var Cloud = (function () {
     if (days >= 1) out.push(html`<div class="banner warn cb" key="bk"><span>${L('มีข้อมูลที่ยังไม่ได้สำรองขึ้นบัญชีมา ' + days + ' วัน ถ้าล้างเบราว์เซอร์หรือเครื่องเสีย ข้อมูลส่วนนี้กู้ไม่ได้', days + ' day(s) of data is not backed up to your account.')}</span>
       <button class="btn sm gold" onClick=${function () { sync(); }}>${L('สำรองตอนนี้', 'Back up now')}</button><button class="btn sm" onClick=${act(function () { return download(); })}>${L('ดาวน์โหลดไฟล์', 'Download file')}</button></div>`);
     if (p.expires && paid() && p.expires - now < 30 * DAY && rd('qc.hideRenew') !== QC.bangkokDate()) out.push(html`<div class="banner warn cb" key="ex"><span>${L('Teacher Pro จะหมดอายุใน ' + Math.max(1, Math.ceil((p.expires - now) / DAY)) + ' วัน หลังจากนั้นจะแก้ไขได้ ' + freeRooms() + ' ห้อง ข้อมูลไม่ถูกลบ', 'Teacher Pro ends in ' + Math.max(1, Math.ceil((p.expires - now) / DAY)) + ' day(s). After that only ' + freeRooms() + ' class can be edited.')}</span><${ProButton} sm=${true} label=${L('ต่ออายุ', 'Renew')} /><button class="btn sm" onClick=${function () { wr('qc.hideRenew', QC.bangkokDate()); paint(); }}>${L('ซ่อนวันนี้', 'Hide today')}</button></div>`);
+    if (openNow() && !paid() && ids().length > (p.freeAfter || 1)) out.push(html`<div class="banner warn cb" key="op"><span>${L('ตอนนี้ใช้ได้ไม่จำกัดห้อง ตั้งแต่ 1 ม.ค. 2570 บัญชีฟรีแก้ไขได้ ' + (p.freeAfter || 1) + ' ห้อง ห้องอื่นเปิดดูและดาวน์โหลดได้ ข้อมูลไม่ถูกลบ', 'All classes are open now. From 1 Jan 2027 a free account can edit ' + (p.freeAfter || 1) + ' class; the others stay viewable.')}</span><${ProButton} sm=${true} /></div>`);
     if (c && !canEdit(c.id)) out.push(html`<div class="banner warn cb" key="ro"><span><b>${L('ห้องนี้เปิดดูได้อย่างเดียว', 'This class is view-only')}</b> ${L(p.expires ? 'Teacher Pro หมดอายุแล้ว ต่ออายุเพื่อแก้ไขได้ทุกห้องเหมือนเดิม' : 'บัญชีฟรีแก้ไขได้ ' + freeRooms() + ' ห้อง', p.expires ? 'Teacher Pro has ended. Renew to edit every class again.' : 'A free account can edit ' + freeRooms() + ' class.')}</span>
       <${ProButton} sm=${true} label=${p.expires ? L('ต่ออายุสมาชิก', 'Renew') : null} />${mustPick() ? html`<button class="btn sm" onClick=${function () { later = false; paint(); }}>${L('เลือกห้องที่จะใช้ต่อ', 'Choose a class')}</button>` : null}<button class="btn sm" onClick=${act(function () { return download(c.id); })}>${L('ดาวน์โหลดห้องนี้', 'Download class')}</button></div>`);
     return out.length ? html`<div>${out}</div>` : null;
@@ -271,8 +274,8 @@ var Cloud = (function () {
     var s = status(), v = st().view || {}, pl = v.plan || {}, at = lastBackup(), n = unsaved().length;
     return html`<${Modal} title=${L('บัญชีและการสำรองข้อมูล', 'Account & backup')} onClose=${p.onClose} footer=${html`<button class="btn danger-ghost" onClick=${act(signOut)}>${L('ออกจากระบบ', 'Sign out')}</button><span class="grow"></span><button class="btn" onClick=${p.onClose}>${L('ปิด', 'Close')}</button>`}>
       <div class="row gap"><${Face} size=${48} /><div><b>${teacher()}</b><small class="muted block">${me && me.school || ''}</small></div><span class="grow"></span><a class="btn sm" href="https://account.mathaday.app/my" target="_blank" rel="noopener">${L('แก้ชื่อ / จัดการบัญชี', 'Edit name / account')}</a></div>
-      <dl class="kv"><dt>${L('แพ็ก', 'Plan')}</dt><dd>${paid() ? L('Teacher Pro ถึง ', 'Teacher Pro until ') + when(pl.expires) : L('ฟรี ', 'Free, ') + freeRooms() + L(' ห้อง', ' class')}</dd>
-        <dt>${L('ห้องเรียน', 'Classes')}</dt><dd>${ids().length}${paid() ? L(' (ไม่จำกัด)', ' (no limit)') : ' / ' + freeRooms()}</dd>
+      <dl class="kv"><dt>${L('แพ็ก', 'Plan')}</dt><dd>${paid() ? L('Teacher Pro ถึง ', 'Teacher Pro until ') + when(pl.expires) : openNow() ? L('ฟรี ไม่จำกัดห้องถึง 31 ธ.ค. 2569', 'Free, unlimited until 31 Dec 2026') : L('ฟรี ', 'Free, ') + freeRooms() + L(' ห้อง', ' class')}</dd>
+        <dt>${L('ห้องเรียน', 'Classes')}</dt><dd>${ids().length}${paid() || openNow() ? L(' (ไม่จำกัด)', ' (no limit)') : ' / ' + freeRooms()}</dd>
         <dt>${L('สถานะ', 'Status')}</dt><dd>${s[1]}${n && problem ? ': ' + problem : ''}</dd>
         <dt>${L('สำรองล่าสุด', 'Last backup')}</dt><dd>${at ? when(at) : '-'}</dd></dl>
       <div class="row gap wrap"><button class="btn gold" disabled=${busy} onClick=${async function () { await sync(); if (!unsaved().length && !offline) toast(L('สำรองขึ้นบัญชีแล้ว', 'Backed up')); }}>${busy ? L('กำลังสำรอง…', 'Backing up…') : L('สำรองตอนนี้', 'Back up now')}</button>
