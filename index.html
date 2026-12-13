@@ -1,4 +1,4 @@
-<!doctype html><html lang="th"><head><meta charset=utf8><meta name="robots" content="noindex,nofollow"><meta name="description" content="QuestClass RPG: ห้องเรียนแบบเกม RPG ข้อมูลทั้งหมดเก็บในเครื่องของผู้ใช้เท่านั้น"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="th"><head><meta charset=utf8><meta name="robots" content="noindex,nofollow"><meta name="description" content="QuestClass RPG: ห้องเรียนแบบเกม RPG ข้อมูลแยกตามบัญชีครู สำรองให้อัตโนมัติ"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>QuestClass RPG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,12 +44,19 @@ button,input,select,textarea{font:inherit;color:inherit}
 .nav-item.settings{margin-top:auto}
 .teacher-card{display:flex;gap:8px;align-items:center;padding:6px 6px 0;border-top:1px solid var(--line2);font-size:.8rem}.teacher-card small{display:block;color:var(--muted);font-family:var(--f-data)}
 .ico{flex:none}
+button.teacher-card{width:100%;background:none;border:0;border-top:1px solid var(--line2);cursor:pointer;text-align:left;color:inherit;min-height:44px}button.teacher-card:hover b{color:var(--gold2)}button.teacher-card b{display:block;overflow-wrap:anywhere}
+.face{border-radius:6px;object-fit:cover;flex:none}a.btn{text-decoration:none;color:var(--text)}a.btn.gold{color:var(--ink)}.boot a,.manual a{color:var(--gold2)}
+button.sync-pill{background:none;color:inherit;cursor:pointer}
+.gate-wrap{height:100%;overflow:auto}.gate{height:auto;min-height:100%;text-align:center}.gate p{margin:0;max-width:560px}.gate-text{max-width:620px;text-align:left}.gate-text ul{margin:8px 0;padding-left:20px}.gate-text .switch{align-items:flex-start;margin:10px 0}.gate-text .switch input{flex:none;margin-top:3px}
+.banner.cb{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-bottom:1px solid var(--line)}.banner.cb>span{flex:1;min-width:220px}
+.pick-room{display:flex;gap:10px;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer}.pick-room:has(input:checked){border-color:var(--gold);background:rgba(232,188,88,.14)}.pick-room input{width:18px;height:18px;flex:none;accent-color:var(--gold)}.pick-room:has(input:disabled){opacity:.6;cursor:not-allowed}
+.modal-body>p,.modal-body>ul{margin:0}.ver{padding:6px 0;border-bottom:1px solid var(--line2)}
 .main{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;height:100%}
 .topbar{display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--line);background:rgba(8,11,22,.92);position:relative;z-index:5}
 .topbar h1{font:600 1.25rem var(--f-display);margin:0;color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .content{position:relative;z-index:1;flex:1;overflow:auto;padding-block:14px 16px;padding-inline:18px;min-height:0}
 .scene{position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,11,22,.35),rgba(8,11,22,.72)),var(--scene) center/cover no-repeat;image-rendering:pixelated}
-.content>.page{position:relative;z-index:1}
+.content>.page{position:relative;z-index:1}.content:has(.modal-back){z-index:40}
 .banner{padding:6px 16px;font-size:.88rem}.banner.warn{background:#4a3a10;color:#ffe9a8}
 .icon-btn.only-mobile{display:none}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40}
@@ -538,10 +545,11 @@ fieldset .field:has(input[type=range]){flex-direction:column;align-items:stretch
   .sidebar{position:fixed;left:0;top:0;bottom:0;width:270px;z-index:50;transform:translateX(-100%);transition:transform .2s}
   .sidebar.open{transform:none}.icon-btn.only-mobile{display:inline-grid}
   .app:not(.present) .exp-dock{left:50%}
-  .arena-setup{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,1fr)}.feature{grid-template-columns:minmax(0,1fr)}
+  .arena-setup,.dungeon-setup{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,1fr)}.feature{grid-template-columns:minmax(0,1fr)}
   .status-art.big{min-width:0}
 }
 @media (max-width:600px){
+  .topic-grid{grid-template-columns:minmax(0,1fr)}
   .content{padding-inline:16px}.topbar{flex-wrap:wrap;padding-inline:16px}.topbar h1{font-size:1.05rem}
   .choices{grid-template-columns:minmax(0,1fr)}.choice{font-size:1.4rem;padding:10px}
   .stage{min-height:220px}.huge{font-size:1.9rem}.vs{font-size:2rem}.nameplate b{font-size:1.05rem}
@@ -549,7 +557,7 @@ fieldset .field:has(input[type=range]){flex-direction:column;align-items:stretch
   .stage .hero:not(.portrait),.stage .monster{width:120px!important;height:120px!important}.status-art .hero{width:180px!important;height:180px!important}
   .hall-floor{min-height:460px}
 }
-@media (max-height:760px) and (min-width:901px){.nav-item{padding:5px 10px}.brand{padding-bottom:4px}.teacher-card{display:none}.content{padding-block:10px 12px}.page{gap:10px}}
+@media (max-height:760px) and (min-width:901px){.nav-item{padding:5px 10px}.brand{padding-bottom:4px}.teacher-card{padding-top:2px}.content{padding-block:10px 12px}.page{gap:10px}}
 .monster.real-mon>.hero{width:100%!important;height:100%!important}
 .stage.painted,.boss-art.painted{background:linear-gradient(180deg,rgba(8,11,22,.05),rgba(8,11,22,.5)),var(--stage-bg) center bottom/cover no-repeat;image-rendering:pixelated}
 .boss-art.painted{border-radius:8px;border:1px solid var(--line)}
@@ -571,6 +579,7 @@ fieldset .field:has(input[type=range]){flex-direction:column;align-items:stretch
 <div id="app"></div>
 <script src="vendor/htm-preact-standalone.umd.js"></script>
 <script src="vendor/xlsx.full.min.js"></script>
+<script src="cloud.js?v=1"></script>
 <script>
 /* QuestClass RPG — core rules (pure functions, no DOM). Loadable in browser and Node. */
 var QC = (function () {
@@ -2521,10 +2530,9 @@ var Store = (function () {
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function uid(p) { return (p || '') + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
-  // ---------- in-page fallback store (only when the shared database is unavailable; nothing persists) ----------
-  // ---------- local-only storage: everything stays in this browser (IndexedDB) ----------
-  var LOCAL_DB = 'questclass-local', LOCAL_STORE = 'kv', LOCAL_KEY = 'docs';
-  function idbOpen() {
+  // ---------- storage in this browser (IndexedDB), one database per teacher account; cloud.js backs it up ----------
+  var LOCAL_STORE = 'kv', LOCAL_KEY = 'docs';
+  function idbOpen(LOCAL_DB) {
     return new Promise(function (res, rej) {
       if (!window.indexedDB) { rej(new Error('no-idb')); return; }
       var r = indexedDB.open(LOCAL_DB, 1);
@@ -2539,13 +2547,14 @@ var Store = (function () {
       tx.oncomplete = function () { res(out); }; tx.onerror = tx.onabort = function () { rej(tx.error || new Error('idb')); };
     });
   }
-  async function LocalDB() {
-    var idb = await idbOpen();
+  async function LocalDB(account) {
+    var name = 'questclass-' + account, idb = await idbOpen(name), gone = false;
     var initial = (await idbTx(idb, 'readonly', function (st) { return st.get(LOCAL_KEY); })) || {};
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
-    var chan = null; try { chan = new BroadcastChannel('questclass-local'); } catch (e) { chan = null; }
+    var chan = null; try { chan = new BroadcastChannel(name); } catch (e) { chan = null; }
     var mem, timer = null, writing = Promise.resolve();
     function flush() {
+      if (gone) return writing;
       if (timer) { clearTimeout(timer); timer = null; }
       var data = mem._dump();
       writing = writing.catch(function () { }).then(function () { return idbTx(idb, 'readwrite', function (st) { return st.put(data, LOCAL_KEY); }); })
@@ -2554,24 +2563,32 @@ var Store = (function () {
       return writing;
     }
     mem = MemoryDB(initial, function () { if (!timer) timer = setTimeout(flush, 150); });
-    if (chan) chan.onmessage = async function () { try { var d = await idbTx(idb, 'readonly', function (st) { return st.get(LOCAL_KEY); }); mem._load(d || {}); } catch (e) { } };
+    if (chan) chan.onmessage = async function (ev) { if (ev.data === 'bye') { gone = true; location.reload(); return; } try { var d = await idbTx(idb, 'readonly', function (st) { return st.get(LOCAL_KEY); }); mem._load(d || {}); } catch (e) { } };
     window.addEventListener('pagehide', function () { if (timer) flush(); });
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && timer) flush(); });
     mem.flush = flush;
+    // sign-out on a shared computer: nothing of this teacher stays behind
+    mem._erase = async function () {
+      gone = true; if (timer) clearTimeout(timer); await writing.catch(function () { });
+      if (chan) chan.postMessage('bye'); await idbTx(idb, 'readwrite', function (st) { return st.clear(); }); idb.close();
+      await new Promise(function (r) { var q = indexedDB.deleteDatabase(name); q.onsuccess = q.onerror = q.onblocked = r; });
+    };
     return mem;
   }
   function MemoryDB(initial, onWrite) {
     var docs = initial ? clone(initial) : {}, subs = [];
     function notify() { subs.forEach(function (s) { s(); }); }
-    function wrote() { if (onWrite) onWrite(); setTimeout(notify, 0); }
+    function wrote(room) { if (onWrite) onWrite(); setTimeout(notify, 0); if (room) Cloud.touched(room); }
+    function roomOf(path, d) { var p = path.split('/'); return p[0] === 'app' ? '_settings' : p[0] === 'classes' ? p[1] : p[0] === 'tasks' ? (d || docs[path] || {}).classId : p[1].split('__')[0]; }
+    function pathsOf(room) { return Object.keys(docs).filter(function (p) { return p.indexOf('app/') !== 0 && roomOf(p) === room; }); }
     function snap(path) { var d = docs[path]; return { id: path.split('/').pop(), exists: !!d, data: function () { return d ? clone(d) : undefined; }, metadata: { fromCache: false, hasPendingWrites: false } }; }
     function docRef(path) {
       return {
         id: path.split('/').pop(), path: path,
         get: function () { return Promise.resolve(snap(path)); },
-        set: function (d) { docs[path] = clone(d); wrote(); return Promise.resolve(); },
-        update: function (d) { if (!docs[path]) return Promise.reject({ code: 'invalid_argument' }); Object.assign(docs[path], clone(d)); wrote(); return Promise.resolve(); },
-        delete: function () { delete docs[path]; wrote(); return Promise.resolve(); },
+        set: function (d) { docs[path] = clone(d); wrote(roomOf(path)); return Promise.resolve(); },
+        update: function (d) { if (!docs[path]) return Promise.reject({ code: 'invalid_argument' }); Object.assign(docs[path], clone(d)); wrote(roomOf(path)); return Promise.resolve(); },
+        delete: function () { var room = roomOf(path); delete docs[path]; wrote(room); return Promise.resolve(); },
         acquire: function () { return Promise.resolve({ acquired: true }); },
         onSnapshot: function (next) { var f = function () { next(snap(path)); }; subs.push(f); setTimeout(f, 0); return function () { subs = subs.filter(function (x) { return x !== f; }); }; }
       };
@@ -2590,6 +2607,24 @@ var Store = (function () {
       };
     }
     return { doc: docRef, collection: function (c) { return query(c, []); },
+      // for cloud.js: whole classrooms, written without counting as a change made here
+      _roomOf: roomOf, _peek: function (path) { return docs[path] ? clone(docs[path]) : null; },
+      _classes: function () { var m = {}; Object.keys(docs).forEach(function (p) { if (p.indexOf('classes/') === 0) m[p.slice(8)] = docs[p]; }); return m; },
+      _room: function (id) {
+        if (!docs['classes/' + id]) return null;
+        var out = { class: clone(docs['classes/' + id]), tasks: [], attendance: [], ledger: [] };
+        pathsOf(id).sort().forEach(function (p) { var c = p.split('/'); if (out[c[0]]) out[c[0]].push(Object.assign({ _id: c[1] }, clone(docs[p]))); });
+        return out;
+      },
+      _put: function (path, d) { docs[path] = clone(d); wrote(); },
+      _putRoom: function (id, data, changed) {
+        if (!data || !data.class || data.class.id !== id || !Array.isArray(data.class.students)) throw new Error('ข้อมูลห้องไม่ครบ');
+        pathsOf(id).forEach(function (p) { delete docs[p]; });
+        docs['classes/' + id] = clone(data.class);
+        ['tasks', 'attendance', 'ledger'].forEach(function (c) { (data[c] || []).forEach(function (x) { var d = clone(x), k = d._id || d.id; delete d._id; if (k) docs[c + '/' + k] = d; }); });
+        wrote(changed ? id : null);
+      },
+      _delRoom: function (id) { pathsOf(id).forEach(function (p) { delete docs[p]; }); wrote(); },
       _dump: function () { return clone(docs); }, _load: function (d) { docs = clone(d); setTimeout(notify, 0); } };
   }
 
@@ -2602,6 +2637,12 @@ var Store = (function () {
     return p;
   }
   var pending = 0;
+  // view-only classrooms and the free-account limit (the server checks the same rule again)
+  function guard(path, doc, isNew) {
+    var room = S.db._roomOf(path, doc), ok = isNew ? Cloud.canCreate() : Cloud.canEdit(room);
+    if (ok) return;
+    var e = new Error(isNew ? L('บัญชีฟรีใช้ได้ ' + Cloud.freeRooms() + ' ห้อง', 'Free accounts have ' + Cloud.freeRooms() + ' class') : L('ห้องนี้เปิดดูได้อย่างเดียว ยังไม่ได้บันทึก', 'This class is view-only. Nothing was saved.')); e.userError = true; e.limit = isNew; throw e;
+  }
   function setSync(v) { S.sync = v; emit(); }
   async function doMutate(path, fn) {
     if (!S.db) throw new Error('no-db');
@@ -2619,6 +2660,7 @@ var Store = (function () {
       var next;
       try { next = fn(cur ? clone(cur) : null); } catch (userErr) { userErr.userError = true; throw userErr; }
       if (next === undefined) return cur;
+      guard(path, next || cur, !cur && path.indexOf('classes/') === 0);
       if (next === null) { await ref.delete(); return null; }
       next._rev = ((cur && cur._rev) || 0) + 1; next._at = Date.now();
       await withRetry(function () { return ref.set(next); });
@@ -2647,15 +2689,15 @@ var Store = (function () {
   function clearError() { if (S.sync === 'error') { S.sync = pending ? 'saving' : 'synced'; emit(); } }
 
   // ---------- boot ----------
-  async function boot(useMemory) {
-    S.unsubs.forEach(function (u) { u(); }); S.unsubs = [];
-    S.mode = 'loading'; S.sync = 'loading'; emit();
-    var db = null;
-    if (!useMemory) {
-      try { db = await LocalDB(); } catch (e) { db = null; }
-    }
-    if (!db && !useMemory) { S.mode = 'error'; S.sync = 'error'; S.lastError = 'เบราว์เซอร์นี้บันทึกข้อมูลในเครื่องไม่ได้ (อาจอยู่ในโหมดไม่ระบุตัวตน หรือปิดการเก็บข้อมูลเว็บไว้)'; emit(); return; }
-    S.db = db || MemoryDB(); S.mode = db ? 'live' : 'memory';
+  async function boot() {
+    S.unsubs.concat(S.classUnsubs).forEach(function (u) { u(); }); S.unsubs = []; S.classUnsubs = [];
+    S.mode = 'loading'; S.sync = 'loading'; S.db = null; S.meta = null; S.classes = {}; S.activeId = null; S.loadedFor = null; S.tasks = []; S.attendance = {}; S.ledgerDocs = []; invalidateLedger(); emit();
+    var account = await Cloud.enter(), db = null;
+    if (!account) { S.mode = 'gate'; emit(); return; }       // sign-in, consent or first visit without internet: see Cloud.Gate
+    try { db = await LocalDB(account.id); } catch (e) { db = null; }
+    if (!db) { S.mode = 'error'; S.sync = 'error'; S.lastError = 'เบราว์เซอร์นี้บันทึกข้อมูลในเครื่องไม่ได้ (อาจอยู่ในโหมดไม่ระบุตัวตน)'; emit(); return; }
+    S.db = db; await Cloud.attach(db); if (S.db !== db) return;
+    S.mode = 'live';
     var gotMeta = false, gotClasses = false;
     S.unsubs.push(S.db.doc('app/meta').onSnapshot(function (s) {
       var md = s.exists ? s.data() : null; S.meta = md && md._rev !== undefined ? md : null; gotMeta = true; afterBase();
@@ -2668,7 +2710,7 @@ var Store = (function () {
     function afterBase() {
       if (!gotMeta || !gotClasses) return;
       if (S.sync === 'loading') S.sync = 'synced';
-      if (!S.meta && !seeded) { seeded = true; firstRun().catch(function (e) { console.error(e); }); }
+      if (!S.meta && !seeded) { seeded = true; S.db._put('app/meta', { schemaVersion: 3, settings: QC.defaultSettings(), createdAt: Date.now(), _rev: 1 }); }
       pickActive();
       emit();
     }
@@ -2813,41 +2855,6 @@ var Store = (function () {
     return award(classId, { src: 'undo', reason: 'ย้อนกลับ: ' + (t.reason || t.src), entries: entries, undoOf: txnId });
   }
 
-  // ---------- first run: meta + separate 64-character test room ----------
-  async function firstRun() {
-    var created = null;
-    await mutate('app/meta', function (cur) {
-      if (cur) return undefined;
-      return { schemaVersion: 3, settings: QC.defaultSettings(), createdAt: Date.now() };
-    });
-    await seedTestRoom();
-    return created;
-  }
-  async function seedTestRoom() {
-    var classId = null;
-    var meta = await mutate('app/meta', function (cur) {
-      cur = cur || { schemaVersion: 3, settings: QC.defaultSettings() };
-      if (cur.testRoomId) return undefined;
-      classId = uid('c'); cur.testRoomId = classId; cur.testSeededAt = Date.now();
-      return cur;
-    });
-    if (!classId) return null;
-    var rng = QC.mulberry32(Date.now() % 100000), students = [], no = 1;
-    QC.RACES.forEach(function (r) {
-      QC.STAGES.forEach(function (lv) {
-        var e = QC.ELEMENTS[Math.floor(rng() * 8)];
-        students.push({ id: uid('s'), no: no++, name: 'ทดสอบ ' + r.th + ' Lv.' + lv, nick: r.en + ' ' + lv, race: r.id, element: e.id, locked: true, testLevel: lv });
-      });
-    });
-    await mutate('classes/' + classId, function () {
-      return { id: classId, subject: 'ทดสอบตัวละคร 64 แบบ', level: 'ห้องทดสอบ', room: 'LAB', semester: '1', academicYear: '2569', color: '#8b6ee8', students: students, groups: [], kills: 0, runs: [], createdAt: Date.now(), isTest: true };
-    });
-    var reqs = settings().levelRequirements, T = QC.thresholds(reqs);
-    // EXP matches each stage's threshold under the current level table
-    var entries = students.map(function (s) { return { sid: s.id, delta: T[s.testLevel], key: 'seed:' + s.id }; });
-    await award(classId, { src: 'seed', reason: 'ตั้งค่า EXP ห้องทดสอบ 64 ตัวละคร', entries: entries });
-    return classId;
-  }
 
   // ---------- classes ----------
   function activeClass() { return S.activeId ? S.classes[S.activeId] : null; }
@@ -2864,17 +2871,8 @@ var Store = (function () {
     return id;
   }
   function updateClass(id, fn) { return mutate('classes/' + id, function (cur) { if (!cur) throw new Error('ไม่พบห้องเรียน'); return fn(cur); }); }
-  async function deleteClass(id) {
-    var cols = ['tasks', 'attendance', 'ledger'];
-    for (var i = 0; i < cols.length; i++) {
-      var qs = await S.db.collection(cols[i]).where('classId', '==', id).get();
-      for (var j = 0; j < qs.docs.length; j++) await S.db.doc(cols[i] + '/' + qs.docs[j].id).delete();
-    }
-    await S.db.doc('classes/' + id).delete();
-    delete justCreated[id]; delete S.classes[id];
-    if (S.activeId === id) { S.activeId = null; lsSet('qc.activeClass', ''); pickActive(); emit(); }
-    if (S.meta && S.meta.testRoomId === id) await mutate('app/meta', function (cur) { if (!cur) return undefined; delete cur.testRoomId; return cur; });
-  }
+  async function deleteClass(id) { S.db._delRoom(id); dropped(id); Cloud.deleted(id); }
+  function dropped(id) { delete justCreated[id]; delete S.classes[id]; if (S.activeId === id) { S.activeId = null; lsSet('qc.activeClass', ''); pickActive(); } emit(); }
   async function duplicateClass(id) {
     var src = S.classes[id]; if (!src) return null;
     var nid = uid('c');
@@ -2992,7 +2990,7 @@ var Store = (function () {
     });
   }
   function setTaskFields(taskId, patch) { return mutate('tasks/' + taskId, function (cur) { if (!cur) throw new Error('ไม่พบภารกิจ'); return Object.assign(cur, patch); }); }
-  function deleteTask(taskId) { return S.db.doc('tasks/' + taskId).delete(); }
+  async function deleteTask(taskId) { guard('tasks/' + taskId, S.db._peek('tasks/' + taskId)); return S.db.doc('tasks/' + taskId).delete(); }
 
   // ---------- dungeon kills ----------
   function recordRun(classId, runId) {
@@ -3005,15 +3003,13 @@ var Store = (function () {
   }
 
   // ---------- backup / restore ----------
-  async function exportAll() {
-    var out = { app: 'QuestClass RPG', schemaVersion: 3, exportedAt: new Date().toISOString(), data: { meta: null, classes: [], tasks: [], attendance: [], ledger: [] } };
-    var m = await S.db.doc('app/meta').get(); out.data.meta = m.exists ? m.data() : null;
-    for (var c of ['classes', 'tasks', 'attendance', 'ledger']) {
-      var qs = await S.db.collection(c).get();
-      out.data[c] = qs.docs.map(function (d) { return Object.assign({ _id: d.id }, d.data()); });
-    }
-    return out;
+  // rooms: [{class, tasks, attendance, ledger}] → the backup file format
+  function asBackup(rooms, meta) {
+    var d = { meta: meta || null, classes: [], tasks: [], attendance: [], ledger: [] };
+    rooms.forEach(function (r) { d.classes.push(Object.assign({ _id: r.class.id }, r.class)); ['tasks', 'attendance', 'ledger'].forEach(function (k) { d[k] = d[k].concat(r[k] || []); }); });
+    return { app: 'QuestClass RPG', schemaVersion: 3, exportedAt: new Date().toISOString(), data: d };
   }
+  async function exportAll(ids) { return asBackup((ids || Object.keys(S.db._classes())).map(S.db._room), S.db._peek('app/meta')); }
   function validateBackup(obj) {
     var errs = [];
     if (!obj || typeof obj !== 'object') return { ok: false, errors: ['ไม่ใช่ไฟล์ JSON ของ QuestClass'] };
@@ -3033,33 +3029,25 @@ var Store = (function () {
     var uniq = errs.filter(function (e, i) { return errs.indexOf(e) === i; });
     return { ok: !uniq.length, errors: uniq.slice(0, 12), summary: { classes: d.classes.length, students: d.classes.reduce(function (n, c) { return n + (c.students || []).length; }, 0), tasks: d.tasks.length, attendance: d.attendance.length, txns: d.ledger.reduce(function (n, l) { return n + l.txns.length; }, 0) } };
   }
-  async function restoreAll(obj, onProgress) {
+  // brings back the chosen classes of a backup file; classes that are not in the file stay as they are
+  async function restoreAll(obj, ids) {
     var v = validateBackup(obj); if (!v.ok) throw new Error(v.errors.join(', '));
-    var d = obj.data, total = 0, done = 0;
-    var current = {};
-    for (var c of ['classes', 'tasks', 'attendance', 'ledger']) { var qs = await S.db.collection(c).get(); current[c] = qs.docs.map(function (x) { return x.id; }); total += current[c].length + d[c].length; }
-    var tick = function () { done++; if (onProgress) onProgress(done, total); };
-    // write backup docs first, then remove documents the backup does not contain
-    for (var c2 of ['classes', 'tasks', 'attendance', 'ledger']) {
-      for (var i = 0; i < d[c2].length; i++) {
-        var doc = clone(d[c2][i]), id = doc._id || doc.id; delete doc._id;
-        if (!id) { tick(); continue; }
-        await withRetry(function () { return S.db.doc(c2 + '/' + id).set(doc); }); tick();
-      }
-    }
-    for (var c3 of ['classes', 'tasks', 'attendance', 'ledger']) {
-      var keep = {}; d[c3].forEach(function (x) { keep[x._id || x.id] = 1; });
-      for (var j = 0; j < current[c3].length; j++) { if (!keep[current[c3][j]]) await S.db.doc(c3 + '/' + current[c3][j]).delete(); tick(); }
-    }
+    var d = obj.data, have = S.db._classes(), want = d.classes.filter(function (c) { return ids.indexOf(c.id) >= 0; });
+    if (want.some(function (c) { return !/^c[a-z0-9]{6,30}$/.test(c.id); })) throw Object.assign(new Error('รหัสห้องในไฟล์ไม่ถูกต้อง'), { userError: true });
+    want.forEach(function (c) { guard('classes/' + c.id, c, !have[c.id]); });
+    want.forEach(function (c) {
+      var cls = clone(c), part = function (k) { return d[k].filter(function (x) { return x.classId === c.id; }); }; delete cls._id;
+      S.db._putRoom(c.id, { class: cls, tasks: part('tasks'), attendance: part('attendance'), ledger: part('ledger') }, true);
+    });
     if (d.meta) { var m = clone(d.meta); m.settings = QC.sanitizeSettings(m.settings); await S.db.doc('app/meta').set(m); }
-    invalidateLedger();
-    return v.summary;
+    invalidateLedger(); if (want.length) setActive(want[0].id);
+    return want.length;
   }
 
   return {
     S: S, subscribe: subscribe, emit: emit, boot: boot, mutate: mutate, clearError: clearError, errText: errText, uid: uid,
     classList: classList, activeClass: activeClass, setActive: setActive, withClass: withClass, students: students, settings: settings, saveSettings: saveSettings,
-    ledger: ledger, expOf: expOf, hasReceipt: hasReceipt, award: award, undo: undo, seedTestRoom: seedTestRoom,
+    ledger: ledger, expOf: expOf, hasReceipt: hasReceipt, award: award, undo: undo, dropped: dropped, asBackup: asBackup,
     saveClass: saveClass, updateClass: updateClass, deleteClass: deleteClass, duplicateClass: duplicateClass, addStudents: addStudents, updateStudent: updateStudent, removeStudent: removeStudent, restoreStudent: restoreStudent, hiddenStudents: hiddenStudents,
     saveAttendance: saveAttendance, saveTask: saveTask, setTaskValue: setTaskValue, setTaskFields: setTaskFields, deleteTask: deleteTask, recordRun: recordRun,
     exportAll: exportAll, validateBackup: validateBackup, restoreAll: restoreAll, lsGet: lsGet, lsSet: lsSet
@@ -3552,7 +3540,7 @@ function toast(msg, kind) {
   var id = Math.random(); UI.toasts = UI.toasts.concat([{ id: id, msg: msg, kind: kind || 'ok' }]).slice(-4); uiEmit();
   setTimeout(function () { UI.toasts = UI.toasts.filter(function (t) { return t.id !== id; }); uiEmit(); }, kind === 'err' ? 6500 : 3200);
 }
-function failToast(e) { toast((e && (e.userError ? e.message : Store.errText(e))) || L('บันทึกไม่สำเร็จ', 'Save failed'), 'err'); }
+function failToast(e) { if (e && e.limit) { setUI({ modal: 'limit' }); return; } toast((e && (e.userError ? e.message : Store.errText(e))) || L('บันทึกไม่สำเร็จ', 'Save failed'), 'err'); }
 function announce(item) {
   item.id = Math.random();
   UI.annQueue.push(item); if (UI.annQueue.length > 50) UI.annQueue.shift(); pumpAnn();
@@ -3741,7 +3729,7 @@ function ProcMonster(p) {
 }
 function TeacherSay(p) {
   return html`<div class=${'teacher-say ' + (p.kind || '')}><${Hero} teacher=${true} size=${p.size || 56} mode="full" aura=${false} />
-    <div class="bubble"><b>${L('อาจารย์แม็ก', 'Master Max')}</b><span>${p.children}</span></div></div>`;
+    <div class="bubble"><b>${Cloud.name()}</b><span>${p.children}</span></div></div>`;
 }
 function Modal(p) {
   var ref = useRef(null);
@@ -4142,7 +4130,7 @@ function ExpModal(p) {
       setUI({ selection: [] }); p.onClose();
     } catch (err) { failToast(err); } finally { setBusy(false); }
   };
-  return html`<${Modal} title=${p.sign === '+' ? L('อาจารย์แม็กมอบผลการฝึก', 'Master Max grants training EXP') : L('อาจารย์แม็กหักผลการฝึก', 'Master Max deducts EXP')} onClose=${p.onClose}
+  return html`<${Modal} title=${p.sign === '+' ? L('มอบผลการฝึก', 'Grant training EXP') : L('หักผลการฝึก', 'Deduct training EXP')} onClose=${p.onClose}
     footer=${html`<button class="btn ghost" onClick=${p.onClose}>${L('ยกเลิก', 'Cancel')}</button><button class=${'btn ' + (p.sign === '+' ? 'good' : 'danger')} disabled=${!valid || busy} onClick=${submit}>${busy ? L('กำลังบันทึก…', 'Saving…') : (p.sign === '+' ? L('ยืนยัน เพิ่ม EXP', 'Confirm give') : L('ยืนยัน ลด EXP', 'Confirm deduct'))}</button>`}>
     <form onSubmit=${submit} class="stack">
       <${TeacherSay}>${p.sign === '+' ? L('เก่งมาก! เลือกจำนวนและเหตุผลที่ได้รับรางวัล', 'Well done! Choose the amount and the reason.') : L('ระบุจำนวนและเหตุผลที่หัก EXP ให้ชัดเจน', 'Say how much and why EXP is deducted.')}</${TeacherSay}>
@@ -4285,11 +4273,10 @@ function ClassroomPage() {
 }
 function ClassCards(p) {
   var ms = useState(null), modal = ms[0], setModal = ms[1];
-  var list = Store.classList(), active = Store.S.activeId, meta = Store.S.meta || {};
+  var list = Store.classList(), active = Store.S.activeId;
   var del = async function (c) {
-    if (list.length <= 1) { toast(L('ลบห้องสุดท้ายไม่ได้ ต้องมีอย่างน้อย 1 ห้อง', 'You cannot delete the last class'), 'err'); return; }
-    var ok = await askConfirm({ title: L('ลบชั้นเรียนนี้?', 'Delete this class?'), danger: true, ok: L('ลบถาวร', 'Delete permanently'),
-      body: html`<p><b>${c.subject} • ${c.level} ${L('ห้อง', 'room')} ${c.room}</b></p><p>${L('จะลบรายชื่อ ' + (c.students || []).length + ' คน ภารกิจ ผลงาน การเช็คชื่อ ประวัติ EXP และจำนวนดันเจี้ยนของห้องนี้ทั้งหมด ย้อนกลับไม่ได้ (แนะนำให้ Backup ก่อน) ห้องอื่นไม่ได้รับผลกระทบ', 'This removes its ' + (c.students || []).length + ' students, tasks, results, attendance, EXP history and dungeon count. It cannot be undone (back up first). Other classes are not affected.')}</p>` });
+    var ok = await askConfirm({ title: L('ลบชั้นเรียนนี้?', 'Delete this class?'), danger: true, ok: L('ลบห้อง', 'Delete class'),
+      body: html`<p><b>${c.subject} • ${c.level} ${L('ห้อง', 'room')} ${c.room}</b></p><p>${L('จะลบรายชื่อ ' + (c.students || []).length + ' คน ภารกิจ ผลงาน การเช็คชื่อ ประวัติ EXP และจำนวนดันเจี้ยนของห้องนี้ทั้งหมด กู้คืนได้ภายใน 7 วันถ้าสำรองขึ้นบัญชีแล้ว ห้องอื่นไม่ได้รับผลกระทบ', 'This removes its ' + (c.students || []).length + ' students, tasks, results, attendance, EXP history and dungeon count. It can be restored for 7 days if it was backed up. Other classes are not affected.')}</p>` });
     if (!ok) return;
     try { await Store.deleteClass(c.id); toast(L('ลบชั้นเรียนแล้ว', 'Class deleted')); } catch (e) { failToast(e); }
   };
@@ -4353,14 +4340,13 @@ function ClassCards(p) {
   var dup = async function (c) { try { var id = await Store.duplicateClass(c.id); toast(L('ทำสำเนาแล้ว (รายชื่อใหม่ EXP เริ่ม 0 และเลือกต้นกำเนิดใหม่)', 'Duplicated (new IDs, EXP reset, origins unlocked)')); } catch (e) { failToast(e); } };
   return html`<div class="stack">
     <div class="row between wrap"><${TeacherSay}>${L('สร้างห้องตามวิชาและระดับชั้น ข้อมูลแต่ละห้องแยกกันทั้งหมด', 'Create one class per subject and room; each class keeps its own data.')}</${TeacherSay}>
-      <div class="row gap"><button class="btn gold" onClick=${function () { setModal({}); }}>＋ ${L('เพิ่มชั้นเรียน', 'Add class')}</button>
+      <div class="row gap"><button class="btn gold" onClick=${function () { if (Cloud.canCreate()) setModal({}); else setUI({ modal: 'limit' }); }}>＋ ${L('เพิ่มชั้นเรียน', 'Add class')}</button>
         ${false && html`<button class="btn" disabled=${!!busy} onClick=${exportAllHome}>${busy === 'exp' ? L('กำลังรวบรวม…', 'Collecting…') : L('ส่งออกไปบ้านนักเรียนทุกห้อง', 'Export all classes to student home')}</button>
         <button class="btn" disabled=${!!busy} onClick=${function () { homeFileRef.current && homeFileRef.current.click(); }}>${busy === 'imp' ? L('กำลังนำเข้า…', 'Importing…') : L('นำเข้าผลจากบ้านทุกห้อง', 'Import home results (all classes)')}</button>`}
-        <input ref=${homeFileRef} type="file" accept="application/json,.json" hidden onChange=${importAllHome} />
-        ${!meta.testRoomId ? html`<button class="btn" onClick=${async function () { try { await Store.seedTestRoom(); toast(L('สร้างห้องทดสอบ 64 ตัวละครแล้ว', 'Test room created')); } catch (e) { failToast(e); } }}>${L('สร้างห้องทดสอบ 64 ตัวละคร', 'Create 64-character test room')}</button>` : null}</div></div>
+        <input ref=${homeFileRef} type="file" accept="application/json,.json" hidden onChange=${importAllHome} /></div></div>
     <div class="class-cards">${list.map(function (c) {
       return html`<div key=${c.id} class=${'panel class-card' + (c.id === active ? ' active' : '')} style=${'--cc:' + (c.color || '#8b6ee8')}>
-        <div class="cc-top"><b>${c.subject}</b>${c.id === active ? html`<span class="badge">${L('กำลังใช้งาน', 'In use')}</span>` : null}${c.isTest ? html`<span class="badge lab">LAB</span>` : null}</div>
+        <div class="cc-top"><b>${c.subject}</b>${c.id === active ? html`<span class="badge">${L('กำลังใช้งาน', 'In use')}</span>` : null}${c.isTest ? html`<span class="badge lab">LAB</span>` : null}${!Cloud.canEdit(c.id) ? html`<span class="badge dim">${L('ดูอย่างเดียว', 'View only')}</span>` : null}</div>
         <div class="cc-sub">${c.level} • ${L('ห้อง', 'Room')} ${c.room}</div>
         <div class="cc-sub muted">${L('ภาคเรียน', 'Term')} ${c.semester || '-'} / ${c.academicYear || '-'} • ${Store.students(c).length} ${L('คน', 'students')}</div>
         <div class="row gap wrap">
@@ -4692,7 +4678,7 @@ function ArenaSetup(p) {
   return html`<section class="page fit">
     <div class="arena-setup">
       <div class="panel pad stack arena-left">
-        <div class="max-box"><${Hero} teacher=${true} size=${120} idle=${true} /><div class="say"><b>${L('อาจารย์แม็ก', 'Master Max')}</b><p>${L('นักผจญภัยตอบโจทย์ผลัดกันโจมตี คนละ 3 ตา สเตตัสต่างกันเล็กน้อย ความเร็วและความแม่นยำสำคัญที่สุด!', 'Adventurers take turns answering to attack, 3 turns each. Stats differ only slightly; speed and accuracy matter most!')}</p></div></div>
+        <div class="max-box"><${Hero} teacher=${true} size=${120} idle=${true} /><div class="say"><b>${Cloud.name()}</b><p>${L('นักผจญภัยตอบโจทย์ผลัดกันโจมตี คนละ 3 ตา สเตตัสต่างกันเล็กน้อย ความเร็วและความแม่นยำสำคัญที่สุด!', 'Adventurers take turns answering to attack, 3 turns each. Stats differ only slightly; speed and accuracy matter most!')}</p></div></div>
         <div class="field"><span>${L('โจทย์', 'Questions')}</span><select id="ar-mode" value=${mode} onChange=${function (e) { setMode(e.target.value); }}>${QC.MODES.map(function (m) { return html`<option value=${m.id}>${L(m.th, m.en)}</option>`; })}</select></div>
         <div class="field"><span>${L('ความยาก', 'Difficulty')}</span><${DiffToggle} value=${diff} onChange=${setDiff} /></div>
         <div class="row gap wrap"><button class="btn sm" onClick=${function () { setMu(true); }}>⚔ ${L('ตารางแพ้ทาง', 'Matchups')}</button><button class="btn sm" onClick=${async function () { try { await Store.saveSettings({ raceMatchups: QC.randomMatchups(QC.RACES.map(function (r) { return r.id; })), elemMatchups: QC.randomMatchups(QC.ELEMENTS.map(function (e) { return e.id; })) }); sfx('drum'); toast(L('สุ่มแพ้ทางเผ่า–ธาตุใหม่แล้ว', 'New race & element matchups rolled')); } catch (e) { failToast(e); } }}>🎲 ${L('สุ่มแพ้ทางใหม่', 'Reroll matchups')}</button></div>
@@ -4876,7 +4862,7 @@ function HallView(p) {
   var big = studs.length > 24, size = big ? 72 : 96;
   return html`<div class="hall-layout">
     <div class="hall-floor panel" style=${'background-image:' + Scenes.bg('hall')}>
-      <button class=${'walker teacher on-stage' + (p.selId === 'teacher' ? ' on' : '')} onClick=${function () { p.setSel('teacher'); }}><${Hero} teacher=${true} size=${130} idle=${true} /><span class="tag t99"><span class="nm">${L('อาจารย์แม็ก', 'Master Max')}</span><small>Lv.99</small></span></button>
+      <button class=${'walker teacher on-stage' + (p.selId === 'teacher' ? ' on' : '')} onClick=${function () { p.setSel('teacher'); }}><${Hero} teacher=${true} size=${130} idle=${true} /><span class="tag t99"><span class="nm">${Cloud.name()}</span><small>Lv.99</small></span></button>
       ${studs.map(function (s) {
         var inf = studentInfo(s, st), w = pos[s.id]; if (!w) return null;
         return html`<button key=${s.id} class=${'walker' + (w.moving ? ' moving' : '') + (p.selId === s.id ? ' on' : '') + (big ? ' dense' : '')} style=${'left:' + w.x + '%;top:' + w.y + '%;z-index:' + Math.round(w.y * 2) + ';transition-duration:' + (w.dur || 0) + 's'} onClick=${function () { p.setSel(s.id); sfx('select'); }}>
@@ -4892,7 +4878,7 @@ function TeacherStatus() {
   return html`<div class="stack center">
     <div class="status-art"><${Hero} teacher=${true} size=${200} anim=${anim} idle=${!anim} /></div>
     <div class="row gap"><button class="btn sm" onClick=${function () { setAnim('attack'); sfx('magic'); setTimeout(function () { setAnim(''); }, 800); }}>${L('ดูท่าโจมตี', 'Attack')}</button><button class="btn sm" onClick=${function () { setAnim('hit'); sfx('hit'); setTimeout(function () { setAnim(''); }, 700); }}>${L('ดูท่าถูกโจมตี', 'Hit')}</button></div>
-    <b class="h3">${L('อาจารย์แม็ก', 'Master Max')} • white wizard</b><span class="pill gold">Lv.99</span>
+    <b class="h3">${Cloud.name()}</b><span class="pill gold">Lv.99</span>
     <p class="muted small">${L('ผู้ดูแลกิลด์และผู้มอบรางวัล', 'Guild master and giver of rewards')}</p>
   </div>`;
 }
@@ -5265,11 +5251,12 @@ function DashboardPage() {
     rd.readAsText(f);
   };
   return html`<section class="page dash">
-    <div class="page-top"><span class="muted small">${L('สรุปภาพรวมห้อง • ส่งออก Excel • สำรอง/กู้คืนข้อมูล', 'Class overview • Excel export • backup/restore')}</span>
+    <div class="page-top"><span class="muted small">${L('สรุปภาพรวมห้อง • ส่งออก Excel • ไฟล์สำรอง', 'Class overview • Excel export • backup/restore')}</span>
       <div class="toolbar"><button class="btn" disabled=${!!busy} onClick=${excel}>${busy === 'excel' ? L('กำลังสร้างไฟล์…', 'Building…') : L('Excel ห้องนี้', 'Excel (this class)')}</button>
         ${false && html`<button class="btn" disabled=${!!busy} onClick=${homeExport}>${busy === 'home' ? L('กำลังสร้างไฟล์…', 'Building…') : L('ส่งออกไปบ้านนักเรียน', 'Export to student home')}</button>
         <button class="btn" disabled=${!!busy} onClick=${function () { homeFileRef.current && homeFileRef.current.click(); }}>${busy === 'homeimp' ? L('กำลังนำเข้า…', 'Importing…') : L('นำเข้าผลจากบ้าน', 'Import home results')}</button>`}
         <input ref=${homeFileRef} type="file" accept="application/json,.json" hidden onChange=${onHomeFile} />
+        <button class="btn" onClick=${function () { setUI({ modal: 'history' }); }}>${L('ย้อนข้อมูล', 'Earlier data')}</button>
         <button class="btn" disabled=${!!busy} onClick=${backup}>${busy === 'backup' ? L('กำลังรวบรวม…', 'Collecting…') : 'Backup'}</button>
         <button class="btn" disabled=${!!busy} onClick=${function () { fileRef.current && fileRef.current.click(); }}>Restore</button>
         <input ref=${fileRef} type="file" accept="application/json,.json" hidden onChange=${onFile} /></div></div>
@@ -5299,21 +5286,23 @@ function DashboardPage() {
   </section>`;
 }
 function RestoreModal(p) {
-  var r = p.r, ps = useState(null), prog = ps[0], setProg = ps[1];
+  var r = p.r, list = r.error ? [] : r.obj.data.classes, have = Store.S.classes;
+  // what this account may bring back: its own editable classes, plus a new one while there is room
+  var can = function (c) { return have[c.id] ? Cloud.canEdit(c.id) : Cloud.canCreate(); }, many = Cloud.paid(), able = list.filter(can);
+  var ps = useState(many ? able.map(function (c) { return c.id; }) : able.length === 1 ? [able[0].id] : []), sel = ps[0], setSel = ps[1];
   var run = async function () {
-    setProg({ d: 0, t: 1 });
-    try { var sum = await Store.restoreAll(r.obj, function (d, t) { setProg({ d: d, t: t }); }); toast(L('กู้คืนข้อมูลสำเร็จ', 'Restore complete')); p.onClose(); }
-    catch (e) { setProg(null); failToast(e); }
+    try { var n = await Store.restoreAll(r.obj, sel); toast(L('กู้คืนแล้ว ' + n + ' ห้อง', 'Restored ' + n + ' class(es)')); p.onClose(); }
+    catch (e) { failToast(e); }
   };
   if (r.error) return html`<${Modal} title=${L('ไฟล์สำรองไม่ถูกต้อง', 'Invalid backup file')} onClose=${p.onClose} footer=${html`<button class="btn" onClick=${p.onClose}>${L('ปิด', 'Close')}</button>`}>
     <p>${L('ข้อมูลปัจจุบันไม่ถูกเปลี่ยนแปลง', 'Your current data was not changed.')}</p><ul class="err-list">${r.error.map(function (e, i) { return html`<li key=${i}>${e}</li>`; })}</ul></${Modal}>`;
   var s = r.v.summary;
-  return html`<${Modal} title=${L('ตรวจไฟล์สำรองก่อนกู้คืน', 'Review backup before restoring')} onClose=${prog ? null : p.onClose}
-    footer=${prog ? null : html`<button class="btn ghost" onClick=${p.onClose}>${L('ยกเลิก', 'Cancel')}</button><button class="btn danger" onClick=${run}>${L('แทนที่ข้อมูลทั้งหมด', 'Replace all data')}</button>`}>
+  return html`<${Modal} title=${L('ตรวจไฟล์สำรองก่อนกู้คืน', 'Review backup before restoring')} onClose=${p.onClose}
+    footer=${html`<button class="btn ghost" onClick=${p.onClose}>${L('ยกเลิก', 'Cancel')}</button><button class="btn gold" disabled=${!sel.length} onClick=${run}>${L('กู้คืนห้องที่เลือก', 'Restore selected')}</button>`}>
     <p><b>${r.name}</b> • ${L('ส่งออกเมื่อ', 'exported')} ${fmtTime(r.obj.exportedAt)}</p>
     <ul><li>${s.classes} ${L('ชั้นเรียน', 'classes')} • ${s.students} ${L('นักเรียน', 'students')}</li><li>${s.tasks} ${L('ภารกิจ', 'tasks')} • ${s.attendance} ${L('วันเช็คชื่อ', 'check-in days')} • ${s.txns} ${L('รายการ EXP', 'EXP entries')}</li></ul>
-    <p class="warn-line">${L('ข้อมูลทุกห้องในเบราว์เซอร์นี้จะถูกแทนที่ด้วยไฟล์นี้ แนะนำให้กด Backup ข้อมูลปัจจุบันเก็บไว้ก่อน', 'All classes in this browser will be replaced by this file. Back up the current data first.')}</p>
-    ${prog ? html`<div class="progress"><i style=${'width:' + (prog.d / prog.t * 100) + '%'}></i></div><p class="small">${L('กำลังกู้คืน…', 'Restoring…')} ${prog.d}/${prog.t}</p>` : null}</${Modal}>`;
+    <div class="stack">${list.map(function (c) { var on = sel.indexOf(c.id) >= 0; return html`<label class="pick-room" key=${c.id}><input type=${many ? 'checkbox' : 'radio'} name="restore-room" disabled=${!can(c)} checked=${on} onChange=${function () { setSel(many ? (on ? sel.filter(function (x) { return x !== c.id; }) : sel.concat(c.id)) : [c.id]); }} /><span><b>${c.subject} • ${c.level}/${c.room}</b><small class="muted block">${have[c.id] ? L('มีห้องนี้อยู่แล้ว จะถูกแทนที่ด้วยข้อมูลในไฟล์', 'Already here: replaced by the file') : L('เพิ่มเป็นห้องใหม่', 'Added as a new class')}${can(c) ? '' : L(' • เกินจำนวนห้องของบัญชีฟรี', ' • over the free limit')}</small></span></label>`; })}</div>
+    <p class="muted small">${L('ห้องอื่นที่ไม่ได้เลือกจะไม่เปลี่ยน', 'Other classes are not changed.')}</p></${Modal}>`;
 }
 async function saveFile(filename, data) {
   try {
@@ -5464,8 +5453,8 @@ function ManualModal(p) {
     ['Teaching', 'Training Academy → students shown by guild with guild EXP totals. Pick a student or a guild at random (no repeats until everyone is drawn or a new day). Click names or a guild header → Give/Deduct EXP.'],
     ['Quest Board', 'Quest Board → Add task → “Monster” opens its boss. Daily: each tick sends that hero to hit for 1; the “Give EXP” button rewards submitters (first award 5, later 3); all submitted = +5 each. Trial: pick scores from the menu (damage = score), type edits/retests (decimals OK); boss HP = total pass score, defeat = +10 each.'],
     ['Settings', 'Gear icon (top right or sidebar): EXP amounts, level curve, answer time, sound, shake, reduced motion, panel opacity.'],
-    ['Reports & backup', 'Oracle Tower → Excel (this class) for the report file; Backup saves everything as JSON; Restore checks a JSON file, shows a summary, then replaces all data after you confirm.'],
-    ['Test room', 'A separate class “ทดสอบตัวละคร 64 แบบ” shows every race at Lv.1/10/20/35/50/65/80/99. It never touches real classes; you can delete it any time.']
+    ['Reports & backup', 'Every change is backed up to your account by itself (see the pill at the top right). Click your name for backup, earlier copies of the last 7 days and deleted classes. Oracle Tower → Excel for the report file; Backup/Restore works with a JSON file and lets you choose the classes.'],
+    ['Classes & plan', 'A free account has 1 class. Teacher Pro has no limit. When it ends nothing is deleted: you keep editing 1 class and can view and download the others.']
   ] : [
     ['สร้างห้อง', 'เมนู บริหารอาณาจักร → จัดการชั้นเรียน → กด “เพิ่มชั้นเรียน” กรอกวิชา ระดับชั้น ห้อง ภาคเรียน ปีการศึกษา แล้วกดบันทึก ระบบจะเปิดห้องใหม่ให้ทันที'],
     ['เพิ่ม/ซ่อนนักเรียน', 'เมนู บริหารอาณาจักร → แท็บ นักผจญภัยห้องปัจจุบัน → “เพิ่มหลายคน” วางรายชื่อหนึ่งคนต่อบรรทัด • ปุ่ม “ซ่อน” เอาออกจากทุกเมนูแต่คะแนนยังอยู่ กู้คืนได้ที่ “นักเรียนที่ซ่อนไว้”'],
@@ -5475,12 +5464,12 @@ function ManualModal(p) {
     ['ระหว่างสอน', 'เมนู โรงฝึกนักผจญภัย → นักเรียนแสดงตามกิลด์พร้อม EXP รวม • สุ่มคนหรือสุ่มกิลด์ (ไม่ซ้ำจนครบห้องหรือขึ้นวันใหม่) • จับเวลา มังกรวัดเสียง • คลิกชื่อหรือหัวกิลด์ แล้วกด เพิ่ม/ลด EXP'],
     ['ภารกิจและสอบ', 'เมนู กระดานภารกิจ → “เพิ่มภารกิจ” → ปุ่ม “มอนสเตอร์” เปิดบอส • ภารกิจประจำวัน: ติ๊กส่ง = ตัวละครออกไปตี 1 ดาเมจ กด “มอบ EXP” ด้านบน (ครั้งแรก 5 ครั้งถัดไป 3) ส่งครบ = +5 ทั้งห้อง • ทดสอบผู้กล้า: เลือกคะแนนจากเมนู = ดาเมจเท่าคะแนน ช่อง “แก้” พิมพ์ทศนิยมได้ HP บอส = คะแนนผ่านรวม บอสตาย = +10 ทั้งห้อง'],
     ['ตั้งค่า', 'ปุ่มฟันเฟือง (มุมขวาบนหรือแถบซ้าย): จำนวน EXP ตารางเลเวล เวลาตอบ เสียง จอสั่น ลดการเคลื่อนไหว ความทึบพาเนล'],
-    ['รายงานและสำรองข้อมูล', 'เมนู หอพยากรณ์ → “Excel ห้องนี้” ได้ไฟล์รายงาน • “Backup” เก็บข้อมูลทั้งหมดเป็นไฟล์ JSON • “Restore” เลือกไฟล์ JSON ระบบตรวจไฟล์และแสดงสรุปก่อน เมื่อกดยืนยันจึงแทนที่ข้อมูล ถ้าไฟล์ผิดจะไม่แตะข้อมูลเดิม'],
-    ['ห้องทดสอบ', 'ห้อง “ทดสอบตัวละคร 64 แบบ” แสดงทุกเผ่าที่ Lv.1/10/20/35/50/65/80/99 แยกจากห้องจริง ลบทิ้งได้เมื่อไม่ใช้']
+    ['รายงานและสำรองข้อมูล', 'ระบบสำรองขึ้นบัญชีให้เองทุกครั้งที่บันทึก ดูสถานะที่มุมขวาบน • กดที่ชื่อของคุณเพื่อสำรองทันที ย้อนข้อมูลใน 7 วัน หรือกู้ห้องที่ลบ • เมนู หอพยากรณ์ → “Excel ห้องนี้” ได้ไฟล์รายงาน “Backup” เก็บเป็นไฟล์ในเครื่อง “Restore” เลือกได้ว่าจะกู้ห้องไหนจากไฟล์'],
+    ['จำนวนห้องและสมาชิก', 'บัญชีฟรีใช้ได้ 1 ห้อง Teacher Pro ไม่จำกัด ถ้าหมดอายุข้อมูลไม่ถูกลบ เลือกแก้ไขต่อได้ 1 ห้อง ห้องอื่นเปิดดูและดาวน์โหลดได้']
   ];
   return html`<${Modal} wide=${true} title=${L('คู่มือครู (ทีละขั้น)', 'Teacher guide (step by step)')} onClose=${p.onClose} footer=${html`<button class="btn gold" onClick=${p.onClose}>${L('เข้าใจแล้ว', 'Got it')}</button>`}>
     <ol class="manual">${steps.map(function (s, i) { return html`<li key=${i}><b>${s[0]}</b><p>${s[1]}</p></li>`; })}</ol>
-    <p class="muted small">${L('ข้อมูลซิงก์อัตโนมัติทุกเครื่องที่เปิดลิงก์นี้ด้วยบัญชีเดียวกัน ดูสถานะที่มุมขวาบน (ซิงก์แล้ว/กำลังบันทึก/ผิดพลาด)', 'Data syncs automatically to every device that opens this link with your account. The status pill (top right) shows Synced / Saving / Error.')}</p></${Modal}>`;
+    <p class="muted small">${L('ใช้คอมร่วมกับคนอื่น ให้กดชื่อของคุณแล้วออกจากระบบ ข้อมูลนักเรียนจะถูกลบออกจากเครื่องนี้ แต่ยังอยู่ในบัญชี', 'On a shared computer, click your name and sign out. Student data is removed from it and stays in your account.')}</p></${Modal}>`;
 }
 
 var NAV_ICON = { attendance: 'ui/icon-attendance.png', live: 'ui/icon-training.png', game: 'ui/icon-dungeon.png', arena: 'ui/icon-arena.png', avatars: 'ui/icon-hall.png', groups: 'ui/icon-guild.png', tasks: 'ui/icon-quests.png', students: 'ui/icon-kingdom.png', reports: 'ui/icon-oracle.png' };
@@ -5514,10 +5503,8 @@ var ICONS = {
 function Icon(p) { return html`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" width=${p.size || 20} height=${p.size || 20}><path d=${ICONS[p.name]} fill="currentColor" /></svg>`; }
 
 function SyncPill() {
-  var s = Store.S, st = s.sync, mode = s.mode;
-  var label = mode === 'memory' ? L('โหมดทดลอง (ไม่บันทึก)', 'Preview mode (not saved)') : st === 'saving' ? L('กำลังบันทึก', 'Saving') : st === 'error' ? L('บันทึกไม่สำเร็จ', 'Save failed') : st === 'loading' ? L('กำลังโหลด', 'Loading') : L('บันทึกในเครื่องแล้ว', 'Saved on this device');
-  var cls = mode === 'memory' ? 'warn' : st === 'error' ? 'err' : st === 'saving' || st === 'loading' ? 'busy' : 'ok';
-  return html`<span class=${'sync-pill ' + cls} role="status" title=${st === 'error' ? s.lastError : ''} onClick=${st === 'error' ? function () { toast(s.lastError || L('ผิดพลาด', 'Error'), 'err'); Store.clearError(); } : null}><i></i>${label}</span>`;
+  var s = Store.S, err = s.sync === 'error', c = err ? ['err', L('บันทึกไม่สำเร็จ', 'Save failed')] : Cloud.status();
+  return html`<button class=${'sync-pill ' + c[0]} title=${err ? s.lastError : L('บัญชีและการสำรองข้อมูล', 'Account & backup')} onClick=${function () { if (err) { toast(s.lastError || L('ผิดพลาด', 'Error'), 'err'); Store.clearError(); } else setUI({ modal: 'account' }); }}><i></i><span role="status">${c[1]}</span></button>`;
 }
 function Sidebar() {
   var list = Store.classList(), active = Store.S.activeId;
@@ -5533,7 +5520,7 @@ function Sidebar() {
       return html`<li key=${p.id}><button class=${'nav-item' + (UI.page === p.id ? ' on' : '')} aria-current=${UI.page === p.id ? 'page' : null} onClick=${function () { setUI({ page: p.id, drawer: false }); }}><img class="nav-ico" src=${NAV_ICON[p.id]} alt="" draggable="false" /><span>${L(p.th, p.en)}</span></button></li>`;
     })}</ul>
     <button class="nav-item settings" onClick=${function () { setUI({ modal: 'settings', drawer: false }); }}><img class="nav-ico" src="ui/icon-settings.png" alt="" draggable="false" /><span>${L('ตั้งค่า', 'Settings')}</span></button>
-    <div class="teacher-card"><${Hero} teacher=${true} mode="portrait" size=${32} /><div><b>${L('ครูแม็ก', 'Teacher Max')}</b><small>whitewizard99 • Lv.99</small></div></div>
+    <button class="teacher-card" onClick=${function () { setUI({ modal: 'account', drawer: false }); }}><${Cloud.Face} size=${32} /><span class="grow"><b>${Cloud.name()}</b><small>${Cloud.paid() ? 'Teacher Pro' : L('บัญชีฟรี', 'Free account')}</small></span></button>
     <div class="credit">${L('พัฒนาระบบโดย อภิวัฒน์ ปาวงค์', 'Developed by Apiwat Pawong')}</div>
   </nav>`;
 }
@@ -5556,7 +5543,7 @@ function Header() {
 function BootScreen() {
   var s = Store.S;
   if (s.mode === 'error') return html`<div class="boot"><${TeacherSay} kind="warn">${L('เชื่อมต่อฐานข้อมูลซิงก์ไม่ได้ ข้อมูลเดิมไม่ได้ถูกลบ', 'Could not reach the sync database. Your data was not touched.')} (${s.lastError})</${TeacherSay}>
-    <div class="row gap"><button class="btn gold" onClick=${function () { Store.boot(); }}>${L('ลองใหม่', 'Retry')}</button><button class="btn" onClick=${function () { Store.boot(true); }}>${L('ลองใช้แบบไม่บันทึก', 'Try without saving')}</button></div></div>`;
+    <div class="row gap"><button class="btn gold" onClick=${function () { Store.boot(); }}>${L('ลองใหม่', 'Retry')}</button></div></div>`;
   return html`<div class="boot"><${Loading} text=${L('กำลังเปิดประตูปราสาท…', 'Opening the castle gate…')} /></div>`;
 }
 function App() {
@@ -5570,26 +5557,27 @@ function App() {
     document.documentElement.style.setProperty('--pa', st.panelOpacity / 100);
     document.documentElement.classList.toggle('rm', !!st.reducedMotion);
   });
-  var ready = Store.S.mode === 'live' || Store.S.mode === 'memory';
-  if (!ready || !Store.S.meta && Store.S.mode !== 'memory' && Store.S.sync === 'loading') return html`<${BootScreen} />`;
-  var page = PAGES.filter(function (p) { return p.id === UI.page; })[0] || PAGES[0], Comp = page.comp();
+  if (Store.S.mode === 'gate') return html`<div class="gate-wrap"><${Cloud.Gate} /><${Toasts} /></div>`;
+  if (Store.S.mode !== 'live' || !Store.S.meta) return html`<${BootScreen} />`;
+  var page = PAGES.filter(function (p) { return p.id === UI.page; })[0] || PAGES[0], Comp = page.comp(), cur = Store.activeClass();
+  if (cur && !Cloud.canEdit(cur.id) && ['live', 'game', 'arena', 'groups'].indexOf(page.id) >= 0) Comp = Cloud.Locked;
   return html`<div class=${'app' + (UI.present ? ' present' : '')}>
     <${Sidebar} />
     ${UI.drawer ? html`<div class="scrim" onClick=${function () { setUI({ drawer: false }); }}></div>` : null}
     <div class="main">
       <${Header} />
-      ${Store.S.mode === 'memory' ? html`<div class="banner warn">${L('โหมดทดลอง: ข้อมูลในหน้านี้ไม่ถูกบันทึกและจะหายเมื่อรีเฟรช', 'Preview mode: nothing here is saved and it disappears on refresh')}</div>` : null}
+      <${Cloud.Banner} />
       <div class="scene" style=${'--scene:' + Scenes.bg(UI.page)}></div>
       <main class="content"><${Comp} key=${UI.page} /></main>
     </div>
     ${UI.modal === 'settings' ? html`<${SettingsModal} onClose=${function () { setUI({ modal: null }); }} />` : null}
     ${UI.modal === 'manual' ? html`<${ManualModal} onClose=${function () { setUI({ modal: null }); }} />` : null}
-    <${ConfirmHost} /><${Toasts} /><${Announcements} />
+    <${Cloud.Modals} /><${ConfirmHost} /><${Toasts} /><${Announcements} />
   </div>`;
 }
 document.addEventListener('pointerdown', function () { audioCtx(); }, { once: true });
 render(html`<${App} />`, document.getElementById('app'));
-Store.boot(location.hash === '#preview');
+Store.boot();
 
 </script>
 
