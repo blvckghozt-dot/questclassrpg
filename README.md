@@ -24,11 +24,10 @@
 ## Deploy ด้วย Cloudflare Pages → https://questclassrpg.mathaday.app
 - Framework preset: None • Build command: (เว้นว่าง) • Build output directory: (เว้นว่าง — ไฟล์อยู่ที่ root)
 - เป็นไฟล์ static ล้วน ไม่ต้อง build
-- Production branch: `live` (ยังไม่สร้าง จนกว่าจะเปิดให้ใช้จริง) → โดเมนจะยังไม่แสดงแอป
+- Production branch: `live` (เปิดใช้จริงและให้ Google ค้นเจอแล้ว 13 ธ.ค. 2569)
 - งานพัฒนาอยู่ที่ `main`
 - Custom domain: `questclassrpg.mathaday.app`
 
-### เช็กลิสต์ก่อนเปิดให้ใช้
+### ขั้นตอนขึ้นเว็บ
 0. deploy `mathaday-account` ก่อน (แอปล็อกอินไม่ได้ถ้าไม่มี `/api/rooms`)
-1. ลบ `<meta name="robots" ...>` ใน `index.html`, บรรทัด `X-Robots-Tag` ใน `_headers` และไฟล์ `robots.txt`
-2. สร้าง branch `live` จาก commit ที่พร้อม แล้ว push → Cloudflare จะ deploy ขึ้นโดเมนจริง
+1. รวมงานจาก `main` เข้า `live` แล้ว push → Cloudflare จะ deploy ขึ้นโดเมนจริง
