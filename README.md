@@ -31,3 +31,4 @@
 ### ขั้นตอนขึ้นเว็บ
 0. deploy `mathaday-account` ก่อน (แอปล็อกอินไม่ได้ถ้าไม่มี `/api/rooms`)
 1. รวมงานจาก `main` เข้า `live` แล้ว push → Cloudflare จะ deploy ขึ้นโดเมนจริง
+2. ถ้าแก้ `cloud.js` ต้องเพิ่มเลขใน `cloud.js?v=` ที่ `index.html` ด้วย (Cloudflare เก็บไฟล์เดิมไว้ 4 ชั่วโมง)
