@@ -197,13 +197,32 @@ var Cloud = (function () {
   function ProButton(p) { return html`<a class=${'btn gold ' + (p.sm ? 'sm' : '')} href=${priceUrl()}>${p.label || L('ดู Teacher Pro', 'See Teacher Pro')}</a>`; }
   function act(fn) { return async function () { try { await fn(); } catch (e) { failToast(e); } }; }
 
+  // what the app does, for teachers (and search engines) who have not signed in yet
+  function Intro() {
+    var box = function (h, list, tag) { return html`<section class="panel pad"><h2 class="h3">${h}</h2><${tag || 'ul'}>${list.map(function (t) { return html`<li key=${t}>${t}</li>`; })}<//></section>`; };
+    return html`<div class="gate-intro">
+      ${box(L('ใช้ทำอะไรได้บ้าง', 'What it does'), [
+        L('เช็คชื่อนักเรียน มา สาย ขาด ลา ได้จากหน้าจอเดียว', 'Take attendance on one screen'),
+        L('บันทึกงาน ภารกิจประจำวัน และคะแนนสอบของแต่ละคน', 'Record work, daily quests and test scores for each student'),
+        L('นักเรียนมีตัวละครของตัวเอง เก็บ EXP และอัปเลเวลจากการมาเรียน ส่งงาน และสอบผ่าน', 'Each student has a character that earns EXP by attending, handing in work and passing tests'),
+        L('จัดกลุ่มนักเรียนเป็นกิลด์ และสุ่มเรียกชื่อหรือสุ่มกลุ่ม', 'Put students in guilds, and pick a student or a guild at random'),
+        L('เล่นดันเจี้ยนและประลองร่วมกันทั้งห้อง เป็นเกมก่อนเรียน', 'Play dungeons and duels with the whole class as a warm-up')])}
+      ${box(L('เริ่มใช้งานอย่างไร', 'How to start'), [
+        L('เข้าสู่ระบบด้วยบัญชี Google', 'Sign in with Google'),
+        L('สร้างห้องเรียน แล้ววางรายชื่อนักเรียน หนึ่งคนต่อบรรทัด', 'Create a class and paste the student list, one per line'),
+        L('เปิดบนคอมหรือจอหน้าห้อง เช็คชื่อ แล้วเริ่มให้ EXP ได้เลย', 'Open it on the classroom screen, take attendance and start giving EXP')], 'ol')}
+      ${box(L('เหมาะกับใคร', 'Who it is for'), [
+        L('ครูคณิตศาสตร์ที่อยากให้การเช็คชื่อและส่งงานสนุกขึ้น', 'Maths teachers who want attendance and homework to be more fun'),
+        L('ใช้ผ่านเว็บ ไม่ต้องติดตั้ง นักเรียนไม่ต้องสมัครบัญชี', 'Runs in the browser with nothing to install. Students need no account')])}
+    </div>`;
+  }
   function Gate() {
     var cs = useState(false), ok = cs[0], setOk = cs[1], bs = useState(false), wait = bs[0], setWait = bs[1];
     if (gate === 'signin') return html`<div class="boot gate"><${Hero} teacher=${true} size=${120} idle=${true} />
       <h1 class="h2">QuestClass RPG</h1><p>${L('ระบบบริหารจัดการชั้นเรียนแบบเกม RPG สำหรับคุณครู เช็คชื่อ ให้ EXP ส่งงาน และเล่นเกมก่อนเรียน', 'RPG-style classroom management for teachers: check-in, EXP, quests and warm-up games')}</p>
       <button class="btn gold big" onClick=${signIn}>${L('เข้าสู่ระบบด้วย Google', 'Sign in with Google')}</button>
       <p class="muted small">${L('ใช้บัญชี Math a Day บัญชีเดียวกับแอปอื่น ห้องเรียนของคุณสำรองไว้ในบัญชี เปลี่ยนเครื่องแล้วเปิดต่อได้ ' + (Date.now() < OPEN_UNTIL ? 'ใช้ฟรีไม่จำกัดห้องถึง 31 ธ.ค. 2569 หลังจากนั้นฟรี 1 ห้อง' : 'ใช้ฟรี 1 ห้อง'), 'One Math a Day account for every app. Your class is backed up to it and opens on any computer. ' + (Date.now() < OPEN_UNTIL ? 'Unlimited classes are free until 31 Dec 2026, then 1 class.' : '1 class is free.'))}</p>
-      <p class="small"><a href="https://account.mathaday.app/privacy#questclass" target="_blank" rel="noopener">${L('เราเก็บข้อมูลนักเรียนอย่างไร', 'How student data is kept')}</a></p></div>`;
+      <p class="small"><a href="https://account.mathaday.app/privacy#questclass" target="_blank" rel="noopener">${L('เราเก็บข้อมูลนักเรียนอย่างไร', 'How student data is kept')}</a></p><${Intro} /></div>`;
     if (gate === 'offline') return html`<div class="boot gate"><h1 class="h2">${L('ต่ออินเทอร์เน็ตไม่ได้', 'No connection')}</h1><p>${L('การเข้าใช้ครั้งแรกในเครื่องนี้ต้องต่ออินเทอร์เน็ต ครั้งต่อไปเปิดแบบออฟไลน์ได้', 'The first visit on this computer needs the internet. After that it also opens offline.')}</p>
       <button class="btn gold" onClick=${function () { Store.boot(); }}>${L('ลองใหม่', 'Retry')}</button></div>`;
     return html`<div class="boot gate"><h1 class="h2">${L('ก่อนเริ่มใช้: ข้อมูลนักเรียน', 'Before you start: student data')}</h1>
